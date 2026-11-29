@@ -166,6 +166,15 @@ export default function LoginPage() {
               Regístrate aquí
             </Link>
           </p>
+
+          <div className="pt-4 border-t border-neutral-100 text-center">
+            <p className="text-xs text-neutral-400 font-medium">
+              ¿Vienes a ver tus cursos?{" "}
+              <Link href="/register?tipo=cliente" className="font-bold text-[#658cff] hover:underline">
+                Crea tu cuenta de cliente final
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

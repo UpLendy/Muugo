@@ -409,9 +409,9 @@ export function CourseEditorView({ courseId }: { courseId: string }) {
         <div className="space-y-1">
           <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Portada</span>
           <div className="flex items-center gap-3">
-            {coverPreview ? (
+            {coverPreview || course.coverImageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={coverPreview} alt="Portada" className="w-14 h-14 object-cover rounded-xl border border-neutral-200" />
+              <img src={coverPreview || course.coverImageUrl || ""} alt="Portada" className="w-14 h-14 object-cover rounded-xl border border-neutral-200" />
             ) : (
               <div className="w-14 h-14 rounded-xl border border-neutral-200 bg-white flex items-center justify-center text-neutral-300">
                 <ImageIcon className="w-5 h-5" />
@@ -423,9 +423,6 @@ export function CourseEditorView({ courseId }: { courseId: string }) {
                 {course.coverImageKey ? "Reemplazar portada" : "Subir portada"}
                 <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={handleCoverChange} disabled={coverUploading} />
               </label>
-              {!coverPreview && course.coverImageKey && (
-                <p className="text-[11px] text-neutral-400 mt-1 font-mono truncate max-w-[220px]">{course.coverImageKey}</p>
-              )}
               {coverError && <p className="text-[11px] text-red-600 mt-1">{coverError}</p>}
             </div>
           </div>

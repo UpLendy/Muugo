@@ -32,6 +32,7 @@ export interface CourseAdmin {
   title: string;
   description: string | null;
   coverImageKey: string | null;
+  coverImageUrl: string | null;
   basePriceCents: string | number | null;
   status: CourseStatus;
   createdAt: string;

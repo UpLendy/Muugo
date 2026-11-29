@@ -64,6 +64,21 @@ export default function BienvenidaPage() {
           </div>
         </section>
 
+        <section className="max-w-3xl mx-auto px-6 pb-20 text-center">
+          <div className="bg-neutral-50 border border-neutral-100 rounded-[2rem] p-8 sm:p-10">
+            <h2 className="font-black text-lg mb-2">¿Compraste o te regalaron un curso?</h2>
+            <p className="text-neutral-500 text-sm font-medium max-w-md mx-auto mb-6">
+              Si eres cliente final y quieres ver tus cursos, crea tu cuenta de estudiante o activa tu acceso con el código que te dieron.
+            </p>
+            <Link
+              href="/register?tipo=cliente"
+              className="inline-flex items-center justify-center gap-2 bg-[#658cff] hover:bg-[#4f74e8] text-white font-black uppercase tracking-widest text-sm px-8 py-4 rounded-full transition-colors"
+            >
+              Soy cliente final
+            </Link>
+          </div>
+        </section>
+
         <section className="bg-neutral-50 py-20">
           <div className="max-w-5xl mx-auto px-6 grid sm:grid-cols-3 gap-10 text-center">
             <div>

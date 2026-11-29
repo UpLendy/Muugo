@@ -15,7 +15,8 @@ import {
   User,
   LogOut,
   Menu,
-  X
+  X,
+  GraduationCap
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -25,12 +26,15 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+const sellerOnlyPaths = ["/", "/vender", "/cobrar", "/cargar", "/reportes"];
+
 const menuItems = [
   { icon: Home, label: "Inicio", href: "/" },
   { icon: Tag, label: "Vender", href: "/vender" },
   { icon: HandCoins, label: "Cobrar", href: "/cobrar" },
   { icon: PlusSquare, label: "Cargar", href: "/cargar" },
   { icon: BarChart3, label: "Reportes", href: "/reportes" },
+  { icon: GraduationCap, label: "Mis cursos", href: "/mis-cursos" },
   { icon: Settings, label: "Administración", href: "/admin" },
   { icon: User, label: "Mi cuenta", href: "/cuenta" },
   { icon: HelpCircle, label: "Ayuda", href: "/ayuda" },
@@ -42,11 +46,16 @@ export function Sidebar() {
   const logout = useAuthStore((state) => state.logout);
   const user = useAuthStore((state) => state.user);
   const isAdmin = !!user?.roles?.includes('admin');
+  const isSeller = !!user?.roles?.includes('seller');
+  // Cliente final puro: no vende ni cobra, así que no necesita esas secciones.
+  const isCustomerOnly = !!user?.roles?.includes('customer') && !isSeller && !isAdmin;
   const [isOpen, setIsOpen] = React.useState(false);
 
-  const visibleMenuItems = menuItems.filter(
-    (item) => item.href !== '/admin' || isAdmin
-  );
+  const visibleMenuItems = menuItems.filter((item) => {
+    if (item.href === '/admin') return isAdmin;
+    if (isCustomerOnly && sellerOnlyPaths.includes(item.href)) return false;
+    return true;
+  });
 
   const handleLogout = () => {
     logout();
