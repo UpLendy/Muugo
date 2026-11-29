@@ -262,6 +262,7 @@ export function CourseEditorView({ courseId }: { courseId: string }) {
   const [coverUploading, setCoverUploading] = useState(false);
   const [coverError, setCoverError] = useState<string | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   React.useEffect(() => {
     if (course && !fieldsDirty) {
@@ -280,7 +281,11 @@ export function CourseEditorView({ courseId }: { courseId: string }) {
         basePriceCents: priceInput.trim() ? Math.round(Number(priceInput) * 100) : undefined,
         status,
       }),
-    onSuccess: () => { setFieldsDirty(false); invalidate(); },
+    onSuccess: () => { setFieldsDirty(false); setSaveError(null); invalidate(); },
+    onError: (err: unknown) => {
+      const message = (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error?.message;
+      setSaveError(message || "No se pudo guardar el curso");
+    },
   });
 
   const addModuleMutation = useMutation({
@@ -428,7 +433,10 @@ export function CourseEditorView({ courseId }: { courseId: string }) {
           </div>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="md:col-span-2 space-y-3">
+          {saveError && (
+            <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">{saveError}</p>
+          )}
           <button
             type="submit"
             disabled={updateCourseMutation.isPending}
