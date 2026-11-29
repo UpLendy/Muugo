@@ -22,6 +22,9 @@ import { webhookService } from "@/services/webhook.service";
 import { sellerBalanceService } from "@/services/sellerBalance.service";
 import { adminService } from "@/services/admin.service";
 import { useAuthStore } from "@/store/auth-store";
+import { CoursesPanel } from "@/components/admin/courses-panel";
+import { AccessesPanel } from "@/components/admin/accesses-panel";
+import { CodesPanel } from "@/components/admin/codes-panel";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -30,7 +33,7 @@ function cn(...inputs: ClassValue[]) {
 const money = (cents: number) => `$ ${new Intl.NumberFormat('es-CO').format(cents / 100)}`;
 
 const adminTabs = [
-  "Usuarios", "Saldo", "Comisiones", "Logs de pagos"
+  "Usuarios", "Saldo", "Comisiones", "Logs de pagos", "Cursos", "Accesos", "Códigos"
 ];
 
 const WEBHOOK_SOURCES = [
@@ -1287,6 +1290,12 @@ export function AdminContent() {
         <SaldoPanel />
       ) : activeTab === "Comisiones" ? (
         <ProductCommissionPanel />
+      ) : activeTab === "Cursos" ? (
+        <CoursesPanel />
+      ) : activeTab === "Accesos" ? (
+        <AccessesPanel />
+      ) : activeTab === "Códigos" ? (
+        <CodesPanel />
       ) : (
         <UsersPanel />
       )}
