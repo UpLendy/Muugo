@@ -21,12 +21,11 @@ import {
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useAuthStore } from "@/store/auth-store";
+import { sellerOnlyPaths } from "@/lib/role-nav";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
-
-const sellerOnlyPaths = ["/", "/vender", "/cobrar", "/cargar", "/reportes"];
 
 const menuItems = [
   { icon: Home, label: "Inicio", href: "/" },

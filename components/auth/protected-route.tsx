@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import { authService } from "@/services/auth.service";
+import { sellerOnlyPaths } from "@/lib/role-nav";
 
 const adminPaths = ['/admin'];
 
@@ -47,7 +48,9 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
       // Un usuario que solo es cliente final no tiene nada que hacer en el
       // dashboard de vendedor: su "inicio" es Mis cursos.
       router.replace(isCustomerOnly ? '/mis-cursos' : '/');
-    } else if (isAuthenticated && pathname === '/' && isCustomerOnly) {
+    } else if (isAuthenticated && isCustomerOnly && sellerOnlyPaths.includes(pathname)) {
+      // Un cliente final que entra a cualquier ruta de venta (ej. por un enlace
+      // viejo o escrita a mano) se manda a Mis cursos, no solo desde "/".
       router.replace('/mis-cursos');
     } else if (isAuthenticated && adminPaths.includes(pathname) && !isAdmin) {
       // El backend ya bloquea /admin/* a no-admins; esto solo evita que la UI
@@ -63,7 +66,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const publicPaths = ['/login', '/register', '/bienvenida'];
   const isPublicPath = publicPaths.includes(pathname);
   const isBlockedAdminPath = isAuthenticated && adminPaths.includes(pathname) && !isAdmin;
-  const isRedirectingHome = isAuthenticated && pathname === '/' && isCustomerOnly;
+  const isRedirectingHome = isAuthenticated && isCustomerOnly && sellerOnlyPaths.includes(pathname);
 
   if (!isPublicPath && (!hasHydrated || !isAuthenticated || isBlockedAdminPath || isRedirectingHome)) {
     return (
