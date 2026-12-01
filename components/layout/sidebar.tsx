@@ -16,7 +16,8 @@ import {
   LogOut,
   Menu,
   X,
-  GraduationCap
+  GraduationCap,
+  ShieldCheck
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -32,7 +33,9 @@ const menuItems = [
   { icon: Tag, label: "Vender", href: "/vender" },
   { icon: HandCoins, label: "Cobrar", href: "/cobrar" },
   { icon: PlusSquare, label: "Cargar", href: "/cargar" },
+  { icon: GraduationCap, label: "Cursos", href: "/cursos" },
   { icon: BarChart3, label: "Reportes", href: "/reportes" },
+  { icon: ShieldCheck, label: "Permisos", href: "/permisos" },
   { icon: GraduationCap, label: "Mis cursos", href: "/mis-cursos" },
   { icon: Settings, label: "Administración", href: "/admin" },
   { icon: User, label: "Mi cuenta", href: "/cuenta" },

@@ -25,6 +25,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { CoursesPanel } from "@/components/admin/courses-panel";
 import { AccessesPanel } from "@/components/admin/accesses-panel";
 import { CodesPanel } from "@/components/admin/codes-panel";
+import { ResellersPanel } from "@/components/admin/resellers-panel";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -33,7 +34,7 @@ function cn(...inputs: ClassValue[]) {
 const money = (cents: number) => `$ ${new Intl.NumberFormat('es-CO').format(cents / 100)}`;
 
 const adminTabs = [
-  "Usuarios", "Saldo", "Comisiones", "Logs de pagos", "Cursos", "Accesos", "Códigos"
+  "Usuarios", "Saldo", "Comisiones", "Logs de pagos", "Cursos", "Accesos", "Códigos", "Revendedores"
 ];
 
 const WEBHOOK_SOURCES = [
@@ -1296,6 +1297,8 @@ export function AdminContent() {
         <AccessesPanel />
       ) : activeTab === "Códigos" ? (
         <CodesPanel />
+      ) : activeTab === "Revendedores" ? (
+        <ResellersPanel />
       ) : (
         <UsersPanel />
       )}

@@ -1,15 +1,16 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { 
-  Ticket, 
-  Smartphone, 
-  ShieldCheck, 
-  Dices, 
-  FileText, 
-  Wallet, 
-  Building2, 
-  Send, 
+import Link from "next/link";
+import {
+  Ticket,
+  Smartphone,
+  ShieldCheck,
+  Dices,
+  FileText,
+  Wallet,
+  Building2,
+  Send,
   HandCoins,
   ChevronLeft,
   Info,
@@ -464,6 +465,11 @@ export function VenderContent() {
     },
     onError: (error: any) => {
       console.error(error);
+      if (error?.response?.data?.error?.code === 'SELLER_NOT_ALLOWED') {
+        alert("No tienes permiso para vender este producto. Solicítalo desde la sección Permisos.");
+        setView('categories');
+        return;
+      }
       alert(`Error: ${error?.response?.data?.error?.message || error?.message || "No se pudo procesar la venta"}`);
     },
   });
@@ -586,8 +592,17 @@ export function VenderContent() {
                 <Loader2 className="w-8 h-8 text-[#00c9cc] animate-spin" />
               </div>
             ) : activeGroups.length === 0 ? (
-              <div className="text-center py-20 text-neutral-500">
-                No hay productos disponibles en el catálogo.
+              <div className="text-center py-20 text-neutral-500 max-w-md mx-auto">
+                <ShieldCheck className="w-10 h-10 text-neutral-300 mx-auto mb-3" />
+                <p className="mb-4">
+                  Todavía no tienes productos habilitados para vender. Solicita acceso al catálogo que necesitas.
+                </p>
+                <Link
+                  href="/permisos"
+                  className="inline-flex items-center gap-2 bg-[#eb0028] text-white px-6 py-3 rounded-full font-black uppercase tracking-widest text-xs hover:scale-105 transition-all"
+                >
+                  Solicitar activación
+                </Link>
               </div>
             ) : (
               <div className="grid grid-cols-3 gap-6 w-full max-w-3xl pb-20">
