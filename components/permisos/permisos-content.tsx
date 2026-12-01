@@ -126,7 +126,7 @@ function ApplicationForm({ onClose, onDone }: { onClose: () => void; onDone: () 
           <p className="text-[11px] text-neutral-400 pt-2">Relación con Dismanet</p>
           <label className="flex items-center gap-2 text-xs font-bold text-neutral-700">
             <input type="checkbox" checked={isExistingCustomer} onChange={(e) => setIsExistingCustomer(e.target.checked)} />
-            Ya soy cliente de Dismanet / Refácil
+            Ya soy cliente de Dismanet
           </label>
           {isExistingCustomer && (
             <div className="space-y-1">
