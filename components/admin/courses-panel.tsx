@@ -140,7 +140,7 @@ export function CoursesPanel() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
         <form onSubmit={applySearch} className="flex flex-wrap items-end gap-4">
           <div className="space-y-1 min-w-[220px]">
             <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest ml-1">Buscar por título</span>

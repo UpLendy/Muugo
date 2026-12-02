@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Plus,
@@ -1254,9 +1254,18 @@ function UsersPanel() {
 
 export function AdminContent() {
   const [activeTab, setActiveTab] = useState("Usuarios");
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    tabRefs.current[activeTab]?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [activeTab]);
 
   return (
-    <div className="flex-1 flex flex-col p-8 bg-white m-8 rounded-[2rem] border border-neutral-100 shadow-sm overflow-hidden">
+    <div className="flex-1 flex flex-col p-8 bg-white m-8 rounded-[2rem] border border-neutral-100 shadow-sm overflow-hidden min-w-0">
       <div className="flex items-center gap-3 mb-8">
         <h2 className="text-3xl font-black text-neutral-800 uppercase tracking-tight">Administración</h2>
         <div className="bg-purple-600 text-white rounded-full p-0.5">
@@ -1265,15 +1274,18 @@ export function AdminContent() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-8 border-b border-neutral-100 mb-10">
+      <div className="flex items-center gap-8 border-b border-neutral-100 mb-10 overflow-x-auto">
         {adminTabs.map((tab) => (
           <button
             key={tab}
+            ref={(el) => {
+              tabRefs.current[tab] = el;
+            }}
             onClick={() => setActiveTab(tab)}
             className={cn(
-              "pb-4 text-sm font-bold uppercase tracking-widest transition-all relative",
-              activeTab === tab 
-                ? "text-neutral-800" 
+              "pb-4 text-sm font-bold uppercase tracking-widest transition-all relative whitespace-nowrap flex-shrink-0",
+              activeTab === tab
+                ? "text-neutral-800"
                 : "text-neutral-300 hover:text-neutral-500"
             )}
           >
