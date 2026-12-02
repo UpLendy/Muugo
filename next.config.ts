@@ -10,9 +10,13 @@ const apiOrigin = (() => {
   }
 })();
 
+// Bucket(s) S3 de cursos (Fase 2): subida multipart desde el navegador,
+// reproducción de video y portadas con URLs firmadas.
+const s3Origin = "https://*.s3.us-east-2.amazonaws.com";
+
 const connectSrc = Array.from(
   new Set(
-    ["'self'", "https://api.muugo.co", apiOrigin].filter(
+    ["'self'", "https://api.muugo.co", apiOrigin, s3Origin].filter(
       (value): value is string => Boolean(value)
     )
   )
@@ -22,7 +26,8 @@ const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""};
   style-src 'self' 'unsafe-inline';
-  img-src 'self' blob: data:;
+  img-src 'self' blob: data: ${s3Origin};
+  media-src 'self' blob: ${s3Origin};
   font-src 'self';
   connect-src ${connectSrc};
   object-src 'none';
