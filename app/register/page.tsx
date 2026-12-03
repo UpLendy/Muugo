@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMutation } from "@tanstack/react-query";
@@ -8,10 +8,15 @@ import { authService } from "@/services/auth.service";
 import { storeService } from "@/services/store.service";
 import { profileService } from "@/services/profile.service";
 import { useAuthStore } from "@/store/auth-store";
-import { useRouter } from "next/navigation";
-import { Mail, Lock, ArrowRight, AlertCircle, Loader2, User as UserIcon, Phone } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Mail, Lock, ArrowRight, AlertCircle, Loader2, User as UserIcon, Phone, Tag, GraduationCap } from "lucide-react";
 
-export default function RegisterPage() {
+type AccountType = "seller" | "customer";
+
+function RegisterForm() {
+  const searchParams = useSearchParams();
+  const initialType: AccountType = searchParams.get("tipo") === "cliente" ? "customer" : "seller";
+  const [accountType, setAccountType] = useState<AccountType>(initialType);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -19,7 +24,7 @@ export default function RegisterPage() {
     password: "",
     phoneNumber: "",
   });
-  
+
   const login = useAuthStore((state) => state.login);
   const router = useRouter();
 
@@ -30,14 +35,19 @@ export default function RegisterPage() {
     },
     onSuccess: async (data) => {
       login(data.user, data.token);
-      try {
-        // 1. Crear perfil de vendedor
-        const profileRes = await profileService.createSellerProfile(data.user.id, {});
-        // 2. Usar el sellerId retornado para crear la tienda
-        const sellerId = profileRes?.data?.id ?? profileRes?.id ?? data.user.id;
-        await storeService.createStore(sellerId, {});
-      } catch {
-        console.warn("No se pudo completar la configuración inicial del vendedor");
+      // El alta de vendedor (perfil + tienda) solo aplica al registro por
+      // "Revendedor": todo registro nuevo ya nace con rol customer en el
+      // backend, así que el "Cliente final" no necesita este paso.
+      if (accountType === "seller") {
+        try {
+          // 1. Crear perfil de vendedor
+          const profileRes = await profileService.createSellerProfile(data.user.id, {});
+          // 2. Usar el sellerId retornado para crear la tienda
+          const sellerId = profileRes?.data?.id ?? profileRes?.id ?? data.user.id;
+          await storeService.createStore(sellerId, {});
+        } catch {
+          console.warn("No se pudo completar la configuración inicial del vendedor");
+        }
       }
       router.push("/");
     },
@@ -76,14 +86,42 @@ export default function RegisterPage() {
 
           <div>
             <h1 className="text-3xl font-black text-neutral-900 tracking-tight">Crear Cuenta</h1>
-            <p className="text-neutral-500 font-medium mt-2">Únete a la mejor red transaccional</p>
+            <p className="text-neutral-500 font-medium mt-2">
+              {accountType === "customer" ? "Regístrate para acceder a tus cursos" : "Únete a la mejor red transaccional"}
+            </p>
           </div>
+
+          <div className="grid grid-cols-2 gap-2 bg-neutral-50 border border-neutral-200 rounded-2xl p-1.5">
+            <button
+              type="button"
+              onClick={() => setAccountType("seller")}
+              className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+                accountType === "seller" ? "bg-white text-[#eb0028] shadow-sm" : "text-neutral-400 hover:text-neutral-600"
+              }`}
+            >
+              <Tag className="w-4 h-4" /> Revendedor
+            </button>
+            <button
+              type="button"
+              onClick={() => setAccountType("customer")}
+              className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+                accountType === "customer" ? "bg-white text-[#eb0028] shadow-sm" : "text-neutral-400 hover:text-neutral-600"
+              }`}
+            >
+              <GraduationCap className="w-4 h-4" /> Cliente final
+            </button>
+          </div>
+          <p className="text-xs text-neutral-400 font-medium -mt-2">
+            {accountType === "customer"
+              ? "Para estudiar los cursos que compraste o activaste con un código."
+              : "Para vender pines, recargas y cobrar a tus clientes."}
+          </p>
 
           <form onSubmit={handleSubmit} className="space-y-5 mt-10">
             {mutation.isError && (
               <div className="bg-red-50 text-red-600 p-4 rounded-2xl flex items-start gap-3 text-sm font-medium">
                 <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-                <p>{(mutation.error as any)?.response?.data?.message || "Ha ocurrido un error al crear la cuenta. Verifica los datos."}</p>
+                <p>{(mutation.error as { response?: { data?: { error?: { message?: string }; message?: string } } })?.response?.data?.error?.message || (mutation.error as { response?: { data?: { error?: { message?: string }; message?: string } } })?.response?.data?.message || "Ha ocurrido un error al crear la cuenta. Verifica los datos."}</p>
               </div>
             )}
 
@@ -247,5 +285,13 @@ export default function RegisterPage() {
       </div>
 
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterForm />
+    </Suspense>
   );
 }

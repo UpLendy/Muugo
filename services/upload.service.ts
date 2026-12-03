@@ -2,7 +2,7 @@ import { apiClient } from '@/lib/api-client';
 
 export const uploadService = {
   // Paso 1: Obtener la presigned URL de S3
-  async getPresignedUrl(type: 'product-image' | 'user-avatar' | 'seller-avatar', entityId: string, filename: string, contentType: string) {
+  async getPresignedUrl(type: 'product-image' | 'user-avatar' | 'seller-avatar' | 'course-cover', entityId: string, filename: string, contentType: string) {
     const { data } = await apiClient.post(`/upload/presigned/${type}/${entityId}`, {
       filename,
       contentType,

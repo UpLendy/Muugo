@@ -1,15 +1,16 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { 
-  Ticket, 
-  Smartphone, 
-  ShieldCheck, 
-  Dices, 
-  FileText, 
-  Wallet, 
-  Building2, 
-  Send, 
+import Link from "next/link";
+import {
+  Ticket,
+  Smartphone,
+  ShieldCheck,
+  Dices,
+  FileText,
+  Wallet,
+  Building2,
+  Send,
   HandCoins,
   ChevronLeft,
   Info,
@@ -18,7 +19,8 @@ import {
   X,
   Zap,
   Check,
-  CheckCircle2
+  CheckCircle2,
+  Copy
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -29,6 +31,32 @@ import { useAuthStore } from "@/store/auth-store";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+// Refácil no expone el código de entrega (PIN/voucher) en un campo simple — viene en
+// `sale.extra` codificado en base64, y se repite dentro de `billData.fields` como
+// `{ label: "Pin", value: "<base64>" }`. Misma lógica que sell-pin-notification.email.ts
+// en el backend, para que el vendedor vea el mismo código que se le manda por correo al cliente.
+function decodeIfBase64(value: string): string {
+  if (!/^[A-Za-z0-9+/]+=*$/.test(value) || value.length % 4 !== 0) return value;
+  try {
+    const decoded = atob(value);
+    return /^[\x20-\x7E]+$/.test(decoded) ? decoded : value;
+  } catch {
+    return value;
+  }
+}
+
+function findDeliveryCode(deliveryData: Record<string, any>): string | null {
+  const sale = deliveryData?.sale;
+  if (typeof sale?.extra === "string" && sale.extra) return decodeIfBase64(sale.extra);
+
+  const fields = deliveryData?.billData?.fields as Array<{ label?: string; value?: unknown }> | undefined;
+  const pinField = fields?.find((f) => typeof f.label === "string" && /^pin$/i.test(f.label.trim()));
+  if (pinField && (typeof pinField.value === "string" || typeof pinField.value === "number")) {
+    return decodeIfBase64(String(pinField.value));
+  }
+  return null;
 }
 
 // Estilos cíclicos para las categorías (fallback)
@@ -246,6 +274,7 @@ export function VenderContent() {
   const [queryHash, setQueryHash] = useState<string | null>(null);
   const [queryResult, setQueryResult] = useState<Record<string, unknown> | null>(null);
   const [pinStep, setPinStep] = useState<'consulta' | 'pago'>('consulta');
+  const [pinCopied, setPinCopied] = useState(false);
   // Plan requerido por Refácil para la venta de facturas (EPM): AP = con alumbrado público, SP = sin él.
   const [plan, setPlan] = useState<'AP' | 'SP'>('AP');
 
@@ -436,6 +465,11 @@ export function VenderContent() {
     },
     onError: (error: any) => {
       console.error(error);
+      if (error?.response?.data?.error?.code === 'SELLER_NOT_ALLOWED') {
+        alert("No tienes permiso para vender este producto. Solicítalo desde la sección Permisos.");
+        setView('categories');
+        return;
+      }
       alert(`Error: ${error?.response?.data?.error?.message || error?.message || "No se pudo procesar la venta"}`);
     },
   });
@@ -558,8 +592,17 @@ export function VenderContent() {
                 <Loader2 className="w-8 h-8 text-[#00c9cc] animate-spin" />
               </div>
             ) : activeGroups.length === 0 ? (
-              <div className="text-center py-20 text-neutral-500">
-                No hay productos disponibles en el catálogo.
+              <div className="text-center py-20 text-neutral-500 max-w-md mx-auto">
+                <ShieldCheck className="w-10 h-10 text-neutral-300 mx-auto mb-3" />
+                <p className="mb-4">
+                  Todavía no tienes productos habilitados para vender. Solicita acceso al catálogo que necesitas.
+                </p>
+                <Link
+                  href="/permisos"
+                  className="inline-flex items-center gap-2 bg-[#eb0028] text-white px-6 py-3 rounded-full font-black uppercase tracking-widest text-xs hover:scale-105 transition-all"
+                >
+                  Solicitar activación
+                </Link>
               </div>
             ) : (
               <div className="grid grid-cols-3 gap-6 w-full max-w-3xl pb-20">
@@ -873,16 +916,38 @@ export function VenderContent() {
               </div>
             )}
 
-            {lastSale?.sell?.deliveryData && (
-              <div className="w-full max-w-sm bg-white border border-neutral-100 rounded-2xl p-4 text-left mb-8 space-y-1">
-                <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Detalles de la entrega</span>
-                {Object.entries(lastSale.sell.deliveryData as Record<string, any>)
-                  .filter(([, v]) => v !== null && v !== undefined && typeof v !== 'object')
-                  .map(([k, v]) => (
-                    <p key={k} className="text-xs text-neutral-600"><span className="font-bold">{k}:</span> {String(v)}</p>
-                  ))}
-              </div>
-            )}
+            {lastSale?.sell?.deliveryData && (() => {
+              const deliveryCode = findDeliveryCode(lastSale.sell.deliveryData as Record<string, any>);
+              return (
+                <>
+                  {deliveryCode && (
+                    <div className="w-full max-w-sm bg-teal-50 border border-teal-200 rounded-2xl p-5 text-center mb-4">
+                      <span className="text-[10px] font-black text-neutral-500 uppercase tracking-widest">Tu código</span>
+                      <p className="text-2xl font-black text-teal-700 tracking-widest my-2 break-all">{deliveryCode}</p>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(deliveryCode);
+                          setPinCopied(true);
+                          setTimeout(() => setPinCopied(false), 2000);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-900 transition-colors"
+                      >
+                        {pinCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        {pinCopied ? "Copiado" : "Copiar código"}
+                      </button>
+                    </div>
+                  )}
+                  <div className="w-full max-w-sm bg-white border border-neutral-100 rounded-2xl p-4 text-left mb-8 space-y-1">
+                    <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Detalles de la entrega</span>
+                    {Object.entries(lastSale.sell.deliveryData as Record<string, any>)
+                      .filter(([, v]) => v !== null && v !== undefined && typeof v !== 'object')
+                      .map(([k, v]) => (
+                        <p key={k} className="text-xs text-neutral-600"><span className="font-bold">{k}:</span> {String(v)}</p>
+                      ))}
+                  </div>
+                </>
+              );
+            })()}
 
             <button
               onClick={() => { setView('categories'); setLastSale(null); }}
