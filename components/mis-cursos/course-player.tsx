@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { myCoursesService, MyCourseLesson } from "@/services/my-courses.service";
+import { usePublicSettings } from "@/hooks/use-public-settings";
 import { ArrowLeft, CheckCircle2, Loader2, Lock, MessageCircle, PlayCircle, AlertCircle } from "lucide-react";
 
 function formatDuration(seconds: number | null) {
@@ -109,7 +110,8 @@ export function CoursePlayer({ courseId }: { courseId: string }) {
     setActiveLessonId(lessonId);
   };
 
-  const supportWhatsapp = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "").replace(/[^\d]/g, "");
+  const { data: publicSettings } = usePublicSettings();
+  const supportWhatsapp = publicSettings?.supportWhatsapp ?? "";
 
   if (isLoading) {
     return (

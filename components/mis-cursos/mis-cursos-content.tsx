@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { myCoursesService, MyCourse } from "@/services/my-courses.service";
+import { usePublicSettings } from "@/hooks/use-public-settings";
 import {
   GraduationCap,
   Loader2,
@@ -99,7 +100,8 @@ export function MisCursosContent() {
     redeemMutation.mutate();
   };
 
-  const supportWhatsapp = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "").replace(/[^\d]/g, "");
+  const { data: publicSettings } = usePublicSettings();
+  const supportWhatsapp = publicSettings?.supportWhatsapp ?? "";
   const waHref = (courseTitle: string) =>
     `https://wa.me/${supportWhatsapp}?text=${encodeURIComponent(
       `Hola, mi acceso al curso "${courseTitle}" está vencido. ¿Me ayudan a renovarlo?`
